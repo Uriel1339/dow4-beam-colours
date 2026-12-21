@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>DoW4.BeamColours</AssemblyName>
+    <RootNamespace>DoW4.BeamColours</RootNamespace>
+    <Version>0.4.0</Version>
+    <Product>DoW4 Beam Colours</Product>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- research/ holds offline tools with their own entry points; not part of the plugin. -->
+    <Compile Remove="research/**" />
+    <!-- The shared source (also built into DoW4 Painter): dow4painter.com/mod/BeamColours. -->
+    <Compile Include="..\..\dow4painter.com\mod\BeamColours\*.cs" Link="Shared\%(Filename)%(Extension)" />
+    <None Remove="research/**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The effect manager and its events (spawn context: shooter and visual weapon). -->
+    <Reference Include="KingArt.Pooling.Public"><HintPath>$(Interop)\KingArt.Pooling.Public.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Dow4.Effects"><HintPath>$(Interop)\Dow4.Effects.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Dow4.Events"><HintPath>$(Interop)\Dow4.Events.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="KingArt.MessageStream.Public"><HintPath>$(Interop)\KingArt.MessageStream.Public.dll</HintPath><Private>false</Private></Reference>
+    <!-- Shooter to faction, read only: Game, BattleView actors, battle setup slots. -->
+    <Reference Include="KingArt.GameLib.Public"><HintPath>$(Interop)\KingArt.GameLib.Public.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Dow4.Entities"><HintPath>$(Interop)\Dow4.Entities.dll</HintPath><Private>false</Private></Reference>
+    <!-- VFX Graph components. -->
+    <Reference Include="UnityEngine.VFXModule"><HintPath>$(Interop)\UnityEngine.VFXModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="KingArt.Rendering.MeshSampler.Runtime"><HintPath>$(Interop)\KingArt.Rendering.MeshSampler.Runtime.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.AssetBundleModule"><HintPath>$(Interop)\UnityEngine.AssetBundleModule.dll</HintPath><Private>false</Private></Reference>
+    <!-- Necron realm probe: global shader variables, terrain materials. -->
+    <Reference Include="KingArt.Shaders.Global.Runtime"><HintPath>$(Interop)\KingArt.Shaders.Global.Runtime.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.TerrainModule"><HintPath>$(Interop)\UnityEngine.TerrainModule.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+</Project>

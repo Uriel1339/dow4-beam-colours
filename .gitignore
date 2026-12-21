@@ -1,0 +1,6 @@
+bin/
+obj/
+release/
+# Game-dumped type lists, bundle scans and effect paths: local only.
+research/
+*.bak-*

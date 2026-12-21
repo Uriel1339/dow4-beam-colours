@@ -1,0 +1,79 @@
+NEXUS UPLOAD FIELDS
+===================
+
+Mod name:      DoW4 Beam Colours
+Version:       0.4.0
+Category:      Visuals and Graphics (or Gameplay Effects)
+File:          DoW4-BeamColours-0.4.0.zip  (main file)
+Requirements:  BepInEx Pack for Dawn of War IV  https://www.nexusmods.com/warhammer40000dawnofwariv/mods/2
+               Optional: DoW4Painter.com Integration (per-scheme colours)  https://www.nexusmods.com/warhammer40000dawnofwariv/mods/37
+Tags:          Visuals, Effects, Necrons, BepInEx
+AI disclosure: code written with AI assistance (Claude); no AI-generated art.
+
+Brief overview (summary field):
+Recolour weapon effects per army: beams, shots, muzzle flashes and impacts. Necron armies also glow in their beam colour: buildings, scarabs, portals, lightning and phase effects. Set colours in one text file, or per Army Painter scheme with DoW4Painter.com Integration. Single player only; multiplayer stays stock. Requires the BepInEx Pack.
+
+
+DESCRIPTION (paste as BBCode)
+=============================
+
+[size=5][b]DoW4 Beam Colours[/b][/size]
+
+Give each army its own weapon effect colours: purple gauss, blue lascannons, green plasma, whatever your army wears. Necron armies glow in their colour too, not just their guns.
+
+[size=4][b]What it recolours[/b][/size]
+[list]
+[*][b]Beams:[/b] gauss flayers, lascannons, meltas, zzap guns and every weapon the game treats as a beam.
+[*][b]Shots:[/b] bolts, bullets, las and plasma bolts, tracers.
+[*][b]Muzzle flashes and impacts:[/b] they follow the weapon's colour unless you give them their own.
+[*][b]Necron glow:[/b] buildings (lights, glowing panels, the Monolith and pylons), scarabs, portals, the lightning crackles around buffed units, materialising and phase effects, gauss shots, and the Necron floor around their buildings.
+[/list]
+
+The colour replaces hue and saturation only. Every effect keeps its own brightness and glow, and white cores and grey smoke stay white and grey, so one colour works on every effect.
+
+[size=4][b]How to set colours[/b][/size]
+[list]
+[*][b]Per scheme (with [url=https://www.nexusmods.com/warhammer40000dawnofwariv/mods/37]DoW4Painter.com Integration[/url]):[/b] the Painter's Studio panel has Beam colour and Shot colour rows. Pick Stock, a swatch or any colour. The colours are saved with the scheme and travel with its scheme code.
+[*][b]Per army, in a file:[/b] after the first start, edit [i]BepInEx/config/DoW4.BeamColours/colours.json[/i]. It's read again a few seconds after you save it, also during a battle.
+[/list]
+
+[size=4][b]Install[/b][/size]
+[list=1]
+[*]Install the [url=https://www.nexusmods.com/warhammer40000dawnofwariv/mods/2]BepInEx Pack for Dawn of War IV[/url].
+[*]Unzip into the game folder, so the DLL and the shader file [i]dow4-beamcolours[/i] land in [i]BepInEx/plugins/DoW4.BeamColours/[/i].
+[*]Start the game once. Everything stays stock until you set a colour.
+[/list]
+DoW4Painter.com Integration has Beam Colours built in. With both installed, the Painter leaves it to this mod. Both read the same colours.json.
+
+[size=4][b]Safe to use[/b][/size]
+[list]
+[*]Visual only: it recolours effects on your screen. It never touches weapon data, damage, the simulation or the network, and sends nothing.
+[*]Multiplayer battles always stay stock.
+[*]Settings in [i]BepInEx/config/com.dow4painter.beamcolours.cfg[/i]: [b]Enabled[/b], and [b]NecronGlow[/b] to keep Necron glow green.
+[/list]
+
+[size=4][b]Known limits[/b][/size]
+[list]
+[*]Units' own armour glow comes from the Army Painter scheme (the Painter's GlowBody and GlowWeapons styles), not from this mod.
+[*]The game draws one Necron floor for all armies: it takes the colour every Necron army shares, otherwise yours.
+[*]Melee effects stay stock.
+[/list]
+
+Made by Uriel1339 for [url=https://dow4painter.com]dow4painter.com[/url].
+
+
+CHANGELOG (Nexus "Changelogs" tab)
+==================================
+
+0.4.0
+- Necron realms: when two Necron armies glow in different colours, the floor glow follows the army whose buildings are nearest the middle of your view.
+- Fixed: an army's colours from an earlier battle could carry into the next one.
+
+0.3.0
+- Necron glow: Necron armies glow in their beam colour (buildings, their own effects, phase effects, gauss shots, the Necron floor).
+- Necron lightning crackles redrawn in each army's colour.
+- Colour over lifetime, colour by speed and trail colours are now recoloured (they never switched on before).
+- On by default.
+
+0.2.0
+- Per-scheme beam and shot colours with DoW4Painter.com Integration.
