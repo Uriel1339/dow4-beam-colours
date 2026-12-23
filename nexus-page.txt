@@ -2,9 +2,9 @@ NEXUS UPLOAD FIELDS
 ===================
 
 Mod name:      DoW4 Beam Colours
-Version:       0.4.0
+Version:       0.4.1
 Category:      Visuals and Graphics (or Gameplay Effects)
-File:          DoW4-BeamColours-0.4.0.zip  (main file)
+File:          DoW4-BeamColours-0.4.1.zip  (main file)
 Requirements:  BepInEx Pack for Dawn of War IV  https://www.nexusmods.com/warhammer40000dawnofwariv/mods/2
                Optional: DoW4Painter.com Integration (per-scheme colours)  https://www.nexusmods.com/warhammer40000dawnofwariv/mods/37
 Tags:          Visuals, Effects, Necrons, BepInEx
@@ -40,14 +40,15 @@ The colour replaces hue and saturation only. Every effect keeps its own brightne
 [size=4][b]Install[/b][/size]
 [list=1]
 [*]Install the [url=https://www.nexusmods.com/warhammer40000dawnofwariv/mods/2]BepInEx Pack for Dawn of War IV[/url].
-[*]Unzip into the game folder, so the DLL and the shader file [i]dow4-beamcolours[/i] land in [i]BepInEx/plugins/DoW4.BeamColours/[/i].
+[*]Unzip into the game folder, so the DLL and the shader file [i]dow4-beamcolours[/i] land in [i]BepInEx/plugins/DoW4.BeamColours/[/i] (and the updater in [i]BepInEx/patchers/DoW4.BeamColours/[/i]).
 [*]Start the game once. Everything stays stock until you set a colour.
 [/list]
 DoW4Painter.com Integration has Beam Colours built in. With both installed, the Painter leaves it to this mod. Both read the same colours.json.
 
 [size=4][b]Safe to use[/b][/size]
 [list]
-[*]Visual only: it recolours effects on your screen. It never touches weapon data, damage, the simulation or the network, and sends nothing.
+[*]Visual only: it recolours effects on your screen. It never touches weapon data, damage, the simulation or the network.
+[*]Updates itself (0.4.1 and later): before the game starts, it checks GitHub at most every 6 hours and installs a newer version, checked against its SHA-256. It only replaces its own files. To update by hand, set [b]AutoUpdate = false[/b] in [i]BepInEx/config/com.dow4painter.beamcolours.updater.cfg[/i].
 [*]Multiplayer battles always stay stock.
 [*]Settings in [i]BepInEx/config/com.dow4painter.beamcolours.cfg[/i]: [b]Enabled[/b], and [b]NecronGlow[/b] to keep Necron glow green.
 [/list]
@@ -64,6 +65,9 @@ Made by Uriel1339 for [url=https://dow4painter.com]dow4painter.com[/url].
 
 CHANGELOG (Nexus "Changelogs" tab)
 ==================================
+
+0.4.1
+- Updates itself from now on: before the game starts, it installs a newer version when there is one. To update by hand instead, set AutoUpdate = false in BepInEx\config\com.dow4painter.beamcolours.updater.cfg.
 
 0.4.0
 - Necron realms: when two Necron armies glow in different colours, the floor glow follows the army whose buildings are nearest the middle of your view.

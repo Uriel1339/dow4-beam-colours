@@ -20,7 +20,7 @@ namespace DoW4.BeamColours;
 public class Plugin : BasePlugin
 {
   public const string Guid = "com.dow4painter.beamcolours";
-  public const string Version = "0.4.0";
+  public const string Version = "0.4.1";
 
   internal static Settings Cfg = null!;
 

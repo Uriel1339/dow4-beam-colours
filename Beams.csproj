@@ -2,13 +2,16 @@
   <PropertyGroup>
     <AssemblyName>DoW4.BeamColours</AssemblyName>
     <RootNamespace>DoW4.BeamColours</RootNamespace>
-    <Version>0.4.0</Version>
+    <Version>0.4.1</Version>
     <Product>DoW4 Beam Colours</Product>
   </PropertyGroup>
 
   <ItemGroup>
     <!-- research/ holds offline tools with their own entry points; not part of the plugin. -->
     <Compile Remove="research/**" />
+    <!-- The auto-updater is its own project (a preloader patcher) in Updater/, with its tests in Updater/Tests. -->
+    <Compile Remove="Updater/**" />
+    <None Remove="Updater/**" />
     <!-- The shared source (also built into DoW4 Painter): dow4painter.com/mod/BeamColours. -->
     <Compile Include="..\..\dow4painter.com\mod\BeamColours\*.cs" Link="Shared\%(Filename)%(Extension)" />
     <None Remove="research/**" />

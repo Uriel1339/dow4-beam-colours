@@ -4,7 +4,8 @@ Weapon effect colours per army for Dawn of War IV: beams, projectiles and tracer
 explosions. Set in a text file; each army can have its own colours. Necron armies also get their glow in their beam
 colour: buildings, the effects their units and buildings make, phase and teleport effects.
 
-Version 0.4.0 (2026-12-21): when two Necron armies glow in different colours, the realm floor follows the army whose
+Version 0.4.1 (2026-12-22): updates itself (see Auto-update).
+0.4.0 (2026-12-21): when two Necron armies glow in different colours, the realm floor follows the army whose
 buildings are nearest the middle of the view; an army's colours from an earlier battle no longer carry into the next.
 0.3.0 (2026-12-20): Necron glow and lightning crackles in the army colour, colour over lifetime recoloured (it
 never switched on before), on by default.
@@ -18,7 +19,7 @@ never switched on before), on by default.
   lights, line and trail renderers, KingArt's AraTrails and VFX Graph colour properties. When the next user of that
   instance is another army, a melee hit or an unknown source, the instance goes back to stock.
 - It never edits asset bundles, shared materials, weapon data, the simulation, damage or network state, and it sends
-  nothing. Every player sees their own colours on their own screen.
+  nothing (the updater only asks GitHub for the latest release). Every player sees their own colours on their own screen.
 - The army comes from the shooter: the effect manager's events carry the shooting entity, which leads to its battle
   slot and that slot's faction. Effects started with no shooter (some projectile starts and charge-ups) use the army
   the weapon was seen with.
@@ -28,8 +29,20 @@ never switched on before), on by default.
 ## Install
 
 Extract the zip into the folder that contains `DawnOfWar4.exe` (it puts `DoW4.BeamColours.dll` and the shader file
-`dow4-beamcolours` in `BepInEx/plugins/DoW4.BeamColours/`). Start the game once: it writes
-`BepInEx/config/DoW4.BeamColours/colours.json` with every army on stock colours.
+`dow4-beamcolours` in `BepInEx/plugins/DoW4.BeamColours/`, and the updater in `BepInEx/patchers/DoW4.BeamColours/`).
+Start the game once: it writes `BepInEx/config/DoW4.BeamColours/colours.json` with every army on stock colours.
+
+## Auto-update
+
+From 0.4.1 the mod updates itself, the same way DoW4 Painter and DoW4 Scheme Picker do. Before the game loads its
+plugins, the updater (`BepInEx/patchers/DoW4.BeamColours/DoW4.BeamColours.Updater.dll`) asks GitHub for the latest
+release of this repo, at most every 6 hours. A newer release's `DoW4-BeamColours-<version>.zip` is downloaded, checked
+against the SHA-256 in the release notes (or GitHub's digest of the file), and only its files in
+`BepInEx/plugins/DoW4.BeamColours/` and `BepInEx/patchers/DoW4.BeamColours/` are written. colours.json, the config and
+other mods stay as they are. A failed check never stops the game; it is tried again an hour later.
+
+Settings (`BepInEx/config/com.dow4painter.beamcolours.updater.cfg`): `[Updates] AutoUpdate` (true; false to update by
+hand from Nexus Mods or GitHub) and `CheckHours` (6). The Beam Colours built into DoW4 Painter updates with the Painter.
 
 ## colours.json
 
@@ -137,5 +150,14 @@ colour, materials -> Necrons.Beam=#FF2020x1"), and so is every material and ramp
   army that fired them.
 - Timeline-driven effects that set material values per frame can override the copied material's colours.
 - Melee effects stay stock.
+
+## Releases
+
+`.\package.ps1 -Notes release\notes-<version>.md` builds the plugin and the updater, runs the updater's tests
+(`dotnet run --project Updater/Tests`: a fake GitHub on localhost), and writes `release\DoW4-BeamColours-<version>.zip`
+and `release\release-notes.md` with the SHA-256 lines the updater checks. Then
+`gh release create v<version> release\DoW4-BeamColours-<version>.zip -F release\release-notes.md` publishes it: the
+players' updaters pick it up, and the distribute workflow sends the same zip to Nexus Mods. The version is in
+`Beams.csproj`, `Plugin.cs`, `Updater/BeamColours.Updater.csproj` and `Updater/Updater.cs` (package.ps1 checks they agree).
 
 Research notes: `research/findings.md`.
