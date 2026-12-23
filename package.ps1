@@ -25,11 +25,12 @@ if ($updaterVersion -ne $version -or $updaterAttr.Matches[0].Groups[1].Value -ne
   throw "the updater says $updaterVersion / $($updaterAttr.Matches[0].Groups[1].Value), the csproj says $version"
 }
 
-dotnet build $proj -c Release -p:SkipCopyToGame=true | Out-Host
+# No debug info: it would carry this PC's build folder (user name) into the public DLLs.
+dotnet build $proj -c Release -p:SkipCopyToGame=true -p:DebugType=none -p:DebugSymbols=false --no-incremental | Out-Host
 if ($LASTEXITCODE -ne 0) { throw "build failed" }
 $out = Join-Path $root "bin\Release\net6.0"
 
-dotnet build $updaterProj -c Release -p:SkipCopyToGame=true | Out-Host
+dotnet build $updaterProj -c Release -p:SkipCopyToGame=true -p:DebugType=none -p:DebugSymbols=false --no-incremental | Out-Host
 if ($LASTEXITCODE -ne 0) { throw "updater build failed" }
 $updaterDll = Join-Path $root "Updater\bin\Release\net6.0\DoW4.BeamColours.Updater.dll"
 # A release build has GitHub's address built in as one constant; only the tests' build (UPDATER_TEST) can change it.
@@ -38,6 +39,15 @@ $updaterBytes = [IO.File]::ReadAllBytes($updaterDll)
 $updaterText = [Text.Encoding]::Unicode.GetString($updaterBytes) + [Text.Encoding]::Unicode.GetString($updaterBytes, 1, $updaterBytes.Length - 1)
 if (-not $updaterText.Contains("https://api.github.com/repos/Uriel1339/dow4-beam-colours/releases/latest")) {
   throw "the updater DLL has no fixed GitHub address (built with UPDATER_TEST?)"
+}
+# Nothing of this PC in the DLLs: user folders, the Windows user name (ASCII or UTF-16, at odd or even offsets).
+foreach ($file in @((Join-Path $out "DoW4.BeamColours.dll"), $updaterDll)) {
+  $bytes = [IO.File]::ReadAllBytes($file)
+  $ascii = [Text.Encoding]::ASCII.GetString($bytes)
+  $utf16 = [Text.Encoding]::Unicode.GetString($bytes) + [Text.Encoding]::Unicode.GetString($bytes, 1, $bytes.Length - 1)
+  foreach ($s in @("\Users\", "/Users/", "OneDrive", "dow4-mods", $env:USERNAME)) {
+    if ($s -and ($ascii.Contains($s) -or $utf16.Contains($s))) { throw "$(Split-Path $file -Leaf) contains '$s'" }
+  }
 }
 
 $release = Join-Path $root "release"
