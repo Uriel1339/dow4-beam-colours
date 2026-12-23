@@ -15,17 +15,24 @@ namespace DoW4.BeamColours;
 /// never edits bundles, shared assets, weapon data, simulation or network state; multiplayer battles stay stock.
 /// The code is shared with DoW4 Painter, which carries the same feature (dow4painter.com/mod/BeamColours); with this
 /// plugin installed the Painter leaves it to this one. Research: research/findings.md.
+/// 0.4.2 (Dec 22): no auto-update. Nexus Mods allows no files that connect to the internet unless the mod needs them,
+/// and an auto-updater doesn't count. RetireUpdater switches off and deletes the updater of 0.4.1.
 /// </summary>
 [BepInPlugin(Guid, "DoW4 Beam Colours", Version)]
 public class Plugin : BasePlugin
 {
   public const string Guid = "com.dow4painter.beamcolours";
-  public const string Version = "0.4.1";
+  public const string Version = "0.4.2";
 
   internal static Settings Cfg = null!;
 
   public override void Load()
   {
+    var retired = RetireUpdater.Run(Paths.BepInExRootPath);
+    if (retired.Count > 0)
+    {
+      Log.LogInfo("Old auto-updater retired (updates come from Nexus Mods now): " + string.Join("; ", retired));
+    }
     Cfg = new Settings(Config);
     Host.Logger = Log;
     Host.Enabled = () => Cfg.Enabled.Value;

@@ -1,6 +1,8 @@
-# Builds the release zip: release\DoW4-BeamColours-<version>.zip (BepInEx\plugins\DoW4.BeamColours\... and the updater in
-# BepInEx\patchers\DoW4.BeamColours\), its SHA-256 and the DLLs', and release\release-notes.md for the GitHub release
-# (the distribute workflow sends the same zip to Nexus; the players' updaters read the GitHub release and its SHA-256 lines).
+# Builds the release zip: release\DoW4-BeamColours-<version>.zip (BepInEx\plugins\DoW4.BeamColours\...), its SHA-256 and
+# the DLL's, and release\release-notes.md for the GitHub release (the distribute workflow sends the same zip to Nexus).
+# 0.4.2: no auto-updater (Nexus Mods allows no files that connect to the internet unless the mod needs them). Installs of
+# 0.4.1 still have one: it fetches the next GitHub release once through the notes' SHA-256 line, then the plugin retires it
+# (RetireUpdater.cs). Keep that line in the notes.
 # The build needs the BepInEx interop assemblies of an installed game and the shared source in
 # ..\..\dow4painter.com\mod\BeamColours (github.com/Uriel1339/dow4painter-ingame), so releases are built on a PC.
 #   .\package.ps1                     version from the csproj
@@ -17,35 +19,19 @@ $plugin = Select-String -Path (Join-Path $root "Plugin.cs") -Pattern 'Version = 
 if ($plugin.Matches[0].Groups[1].Value -ne $version) {
   throw "Plugin.cs says $($plugin.Matches[0].Groups[1].Value), the csproj says $version"
 }
-# The updater (a preloader patcher, Updater\) carries the same version: BepInEx logs its attribute.
-$updaterProj = Join-Path $root "Updater\BeamColours.Updater.csproj"
-$updaterVersion = ([xml](Get-Content $updaterProj)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
-$updaterAttr = Select-String -Path (Join-Path $root "Updater\Updater.cs") -Pattern 'PatcherPluginInfo\([^)]*"([0-9.]+)"\)'
-if ($updaterVersion -ne $version -or $updaterAttr.Matches[0].Groups[1].Value -ne $version) {
-  throw "the updater says $updaterVersion / $($updaterAttr.Matches[0].Groups[1].Value), the csproj says $version"
-}
 
 # No debug info: it would carry this PC's build folder (user name) into the public DLLs.
 dotnet build $proj -c Release -p:SkipCopyToGame=true -p:DebugType=none -p:DebugSymbols=false --no-incremental | Out-Host
 if ($LASTEXITCODE -ne 0) { throw "build failed" }
 $out = Join-Path $root "bin\Release\net6.0"
 
-dotnet build $updaterProj -c Release -p:SkipCopyToGame=true -p:DebugType=none -p:DebugSymbols=false --no-incremental | Out-Host
-if ($LASTEXITCODE -ne 0) { throw "updater build failed" }
-$updaterDll = Join-Path $root "Updater\bin\Release\net6.0\DoW4.BeamColours.Updater.dll"
-# A release build has GitHub's address built in as one constant; only the tests' build (UPDATER_TEST) can change it.
-# (The DLL's strings are UTF-16 at odd or even offsets: read it both ways.)
-$updaterBytes = [IO.File]::ReadAllBytes($updaterDll)
-$updaterText = [Text.Encoding]::Unicode.GetString($updaterBytes) + [Text.Encoding]::Unicode.GetString($updaterBytes, 1, $updaterBytes.Length - 1)
-if (-not $updaterText.Contains("https://api.github.com/repos/Uriel1339/dow4-beam-colours/releases/latest")) {
-  throw "the updater DLL has no fixed GitHub address (built with UPDATER_TEST?)"
-}
-# Nothing of this PC in the DLLs: user folders, the Windows user name (ASCII or UTF-16, at odd or even offsets).
-foreach ($file in @((Join-Path $out "DoW4.BeamColours.dll"), $updaterDll)) {
+# Nothing of this PC in the DLL: user folders, the Windows user name (ASCII or UTF-16, at odd or even offsets). And no
+# update check: no GitHub address (the mod sends nothing).
+foreach ($file in @((Join-Path $out "DoW4.BeamColours.dll"))) {
   $bytes = [IO.File]::ReadAllBytes($file)
   $ascii = [Text.Encoding]::ASCII.GetString($bytes)
   $utf16 = [Text.Encoding]::Unicode.GetString($bytes) + [Text.Encoding]::Unicode.GetString($bytes, 1, $bytes.Length - 1)
-  foreach ($s in @("\Users\", "/Users/", "OneDrive", "dow4-mods", $env:USERNAME)) {
+  foreach ($s in @("\Users\", "/Users/", "OneDrive", "dow4-mods", $env:USERNAME, ($env:USERNAME -split ' ')[0], "api.github.com", "releases/latest")) {
     if ($s -and ($ascii.Contains($s) -or $utf16.Contains($s))) { throw "$(Split-Path $file -Leaf) contains '$s'" }
   }
 }
@@ -61,16 +47,12 @@ $bundle = Join-Path $root "bundles\dow4-beamcolours"
 if (-not (Test-Path $bundle)) { throw "no shader bundle at $bundle" }
 Copy-Item $bundle $target
 Copy-Item (Join-Path $root "README.md") $target
-$patcherTarget = Join-Path $stage "BepInEx\patchers\DoW4.BeamColours"
-New-Item -ItemType Directory -Force $patcherTarget | Out-Null
-Copy-Item $updaterDll $patcherTarget
 
 $zip = Join-Path $release "DoW4-BeamColours-$version.zip"
 Remove-Item $zip -Force -ErrorAction SilentlyContinue
 Compress-Archive -Path (Join-Path $stage "BepInEx") -DestinationPath $zip
 $zipHash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
 $dllHash = (Get-FileHash (Join-Path $target "DoW4.BeamColours.dll") -Algorithm SHA256).Hash.ToLower()
-$updaterHash = (Get-FileHash (Join-Path $patcherTarget "DoW4.BeamColours.Updater.dll") -Algorithm SHA256).Hash.ToLower()
 Remove-Item $stage -Recurse -Force
 
 $body = ""
@@ -80,23 +62,23 @@ $body += @"
 
 **Install:** extract the zip into the folder that contains ``DawnOfWar4.exe``. Updating: extract over the old version (your colours.json stays).
 
-**Auto-update (0.4.1 and later):** before the game starts, the mod checks GitHub at most every 6 hours and installs a newer release, checked against the SHA-256 below. It only replaces its own files in ``BepInEx\plugins\DoW4.BeamColours`` and ``BepInEx\patchers\DoW4.BeamColours``. To turn it off, set ``AutoUpdate = false`` in ``BepInEx\config\com.dow4painter.beamcolours.updater.cfg``.
+**Updates:** from Nexus Mods or GitHub, by hand. 0.4.2 has no auto-updater: at its first start it switches off and deletes the one 0.4.1 came with (``BepInEx\patchers\DoW4.BeamColours``).
 
 **SHA-256**
 - ``DoW4-BeamColours-$version.zip``: ``$zipHash``
 - ``BepInEx/plugins/DoW4.BeamColours/DoW4.BeamColours.dll``: ``$dllHash``
-- ``BepInEx/patchers/DoW4.BeamColours/DoW4.BeamColours.Updater.dll``: ``$updaterHash``
 
 Check a download in PowerShell with ``Get-FileHash <file>``.
 "@
 $body | Set-Content (Join-Path $release "release-notes.md")
 
-# The updater's tests (a fake GitHub on localhost: newer installs, same version and wrong SHA-256 install nothing, nothing
-# outside the mod's folders is written), the last one with this zip and these notes.
-dotnet run --project (Join-Path $root "Updater\Tests") -- $zip (Join-Path $release "release-notes.md") | Out-Host
-if ($LASTEXITCODE -ne 0) { throw "the updater's tests failed: don't publish this zip" }
+# The zip holds the plugin's folder only (no patchers: no updater).
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+$check = [IO.Compression.ZipFile]::OpenRead($zip)
+try { $entries = @($check.Entries | ForEach-Object { $_.FullName.Replace('\', '/') } | Where-Object { -not $_.EndsWith("/") }) } finally { $check.Dispose() }
+$outside = @($entries | Where-Object { -not $_.StartsWith("BepInEx/plugins/DoW4.BeamColours/") })
+if ($outside.Count -gt 0) { throw "the zip holds files outside BepInEx/plugins/DoW4.BeamColours: $($outside -join ', ')" }
 Write-Host "zip:   $zip"
 Write-Host "sha256 zip $zipHash"
 Write-Host "sha256 dll $dllHash"
-Write-Host "sha256 updater $updaterHash"
 Write-Host "notes: $(Join-Path $release 'release-notes.md')"
