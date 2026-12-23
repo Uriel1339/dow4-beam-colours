@@ -62,7 +62,7 @@ $body += @"
 
 **Install:** extract the zip into the folder that contains ``DawnOfWar4.exe``. Updating: extract over the old version (your colours.json stays).
 
-**Updates:** from Nexus Mods or GitHub, by hand. 0.4.2 has no auto-updater: at its first start it switches off and deletes the one 0.4.1 came with (``BepInEx\patchers\DoW4.BeamColours``).
+**Updates:** from Nexus Mods or GitHub, by hand. $version has no auto-updater: at its first start it switches off and deletes the one 0.4.1 came with (``BepInEx\patchers\DoW4.BeamColours``).
 
 **SHA-256**
 - ``DoW4-BeamColours-$version.zip``: ``$zipHash``

@@ -2,7 +2,7 @@
   <PropertyGroup>
     <AssemblyName>DoW4.BeamColours</AssemblyName>
     <RootNamespace>DoW4.BeamColours</RootNamespace>
-    <Version>0.4.2</Version>
+    <Version>0.4.3</Version>
     <Product>DoW4 Beam Colours</Product>
   </PropertyGroup>
 
@@ -11,6 +11,11 @@
     <Compile Remove="research/**" />
     <!-- The shared source (also built into DoW4 Painter): dow4painter.com/mod/BeamColours. -->
     <Compile Include="..\..\dow4painter.com\mod\BeamColours\*.cs" Link="Shared\%(Filename)%(Extension)" />
+    <!-- The shared Mods in multiplayer menu (also in DoW4 Painter and DoW4 Armoury): dow4painter.com/mod/Shared. -->
+    <Compile Include="..\..\dow4painter.com\mod\Shared\MultiplayerMenu.cs" Link="Shared\MultiplayerMenu.cs" />
+    <!-- Its rows in the game's Settings (Game, Multiplayer & Co-op), with the game's setting types below. -->
+    <Compile Include="..\..\dow4painter.com\mod\Shared\MultiplayerRows.cs" Link="Shared\MultiplayerRows.cs" />
+    <Reference Include="KingArt.GameSettings.Public"><HintPath>$(Interop)\KingArt.GameSettings.Public.dll</HintPath><Private>false</Private></Reference>
     <None Remove="research/**" />
   </ItemGroup>
 
