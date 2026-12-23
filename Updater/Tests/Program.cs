@@ -231,14 +231,16 @@ try
     var log = Run(g, installed: new Version(0, 4, 0));
     Check(log.Any(l => l.Contains($"Updated DoW4 Beam Colours 0.4.0 -> {version}")), "installs through the notes' SHA-256 line");
     using var z = new ZipArchive(new MemoryStream(zip));
-    var files = z.Entries.Where(e => !e.FullName.EndsWith("/")).ToList();
-    Check(files.All(e => e.FullName.StartsWith(Plugin) || e.FullName.StartsWith(Patcher)), "the zip holds only the mod's own folders");
+    // (Windows PowerShell 5.1's Compress-Archive writes backslashes; the updater reads both.)
+    string Name(ZipArchiveEntry e) => e.FullName.Replace('\\', '/');
+    var files = z.Entries.Where(e => !Name(e).EndsWith("/")).ToList();
+    Check(files.All(e => Name(e).StartsWith(Plugin) || Name(e).StartsWith(Patcher)), "the zip holds only the mod's own folders");
     Check(files.All(e =>
     {
       using var s = e.Open();
       using var ms = new MemoryStream();
       s.CopyTo(ms);
-      return File.Exists(Path.Combine(g, e.FullName)) && File.ReadAllBytes(Path.Combine(g, e.FullName)).SequenceEqual(ms.ToArray());
+      return File.Exists(Path.Combine(g, Name(e))) && File.ReadAllBytes(Path.Combine(g, Name(e))).SequenceEqual(ms.ToArray());
     }), $"all {files.Count} files written as in the zip");
     Check(Untouched(g), "nothing else written");
   }
