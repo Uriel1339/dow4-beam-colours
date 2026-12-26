@@ -2,16 +2,16 @@ NEXUS UPLOAD FIELDS
 ===================
 
 Mod name:      DoW4 Beam Colours
-Version:       0.4.2
+Version:       0.5.0
 Category:      Visuals and Graphics (or Gameplay Effects)
-File:          DoW4-BeamColours-0.4.2.zip  (main file)
+File:          DoW4-BeamColours-0.5.0.zip  (main file)
 Requirements:  BepInEx Pack for Dawn of War IV  https://www.nexusmods.com/warhammer40000dawnofwariv/mods/2
-               Optional: DoW4Painter.com Integration (per-scheme colours)  https://www.nexusmods.com/warhammer40000dawnofwariv/mods/37
+               Optional: DoW4 Painter (per-scheme colours)  https://www.nexusmods.com/warhammer40000dawnofwariv/mods/37
 Tags:          Visuals, Effects, Necrons, BepInEx
 AI disclosure: code written with AI assistance (Claude); no AI-generated art.
 
 Brief overview (summary field):
-Recolour weapon effects per army: beams, shots, muzzle flashes and impacts. Necron armies also glow in their beam colour: buildings, scarabs, portals, lightning and phase effects. Set colours in one text file, or per Army Painter scheme with DoW4Painter.com Integration. Single player only; multiplayer stays stock. Requires the BepInEx Pack.
+Recolour weapon effects per army: beams, shots, muzzle flashes and impacts. Necron armies also glow in their beam colour: buildings, scarabs, portals, lightning and phase effects. Set colours in one text file, or per Army Painter scheme with DoW4 Painter. Single player only; multiplayer stays stock. Requires the BepInEx Pack.
 
 
 DESCRIPTION (paste as BBCode)
@@ -33,7 +33,7 @@ The colour replaces hue and saturation only. Every effect keeps its own brightne
 
 [size=4][b]How to set colours[/b][/size]
 [list]
-[*][b]Per scheme (with [url=https://www.nexusmods.com/warhammer40000dawnofwariv/mods/37]DoW4Painter.com Integration[/url]):[/b] the Painter's Studio panel has Beam colour and Shot colour rows. Pick Stock, a swatch or any colour. The colours are saved with the scheme and travel with its scheme code.
+[*][b]Per scheme (with [url=https://www.nexusmods.com/warhammer40000dawnofwariv/mods/37]DoW4 Painter[/url]):[/b] the Painter's Studio panel has Beam colour and Shot colour rows. Pick Stock, a swatch or any colour. The colours are saved with the scheme and travel with its scheme code.
 [*][b]Per army, in a file:[/b] after the first start, edit [i]BepInEx/config/DoW4.BeamColours/colours.json[/i]. It's read again a few seconds after you save it, also during a battle.
 [/list]
 
@@ -43,13 +43,13 @@ The colour replaces hue and saturation only. Every effect keeps its own brightne
 [*]Unzip into the game folder, so the DLL and the shader file [i]dow4-beamcolours[/i] land in [i]BepInEx/plugins/DoW4.BeamColours/[/i]. Updating: extract the new version over the old one; your colours.json stays.
 [*]Start the game once. Everything stays stock until you set a colour.
 [/list]
-DoW4Painter.com Integration has Beam Colours built in. With both installed, the Painter leaves it to this mod. Both read the same colours.json.
+DoW4 Painter has Beam Colours built in. With both installed, the Painter leaves it to this mod. Both read the same colours.json.
 
 [size=4][b]Safe to use[/b][/size]
 [list]
 [*]Visual only: it recolours effects on your screen. It never touches weapon data, damage, the simulation or the network.
 [*]No internet: the mod sends nothing and doesn't update itself. New versions are here on Nexus Mods. (0.4.1 had an auto-updater; 0.4.2 switches it off and deletes it at its first start.)
-[*]Multiplayer battles always stay stock.
+[*]Multiplayer battles stay stock unless you tick Beam Effects in Settings > Game > Multiplayer & Co-op (at your own risk). Even then only you see the colours.
 [*]Settings in [i]BepInEx/config/com.dow4painter.beamcolours.cfg[/i]: [b]Enabled[/b], and [b]NecronGlow[/b] to keep Necron glow green.
 [/list]
 
@@ -65,6 +65,13 @@ Made by Uriel1339 for [url=https://dow4painter.com]dow4painter.com[/url].
 
 CHANGELOG (Nexus "Changelogs" tab)
 ==================================
+
+0.5.0
+- Flamers have a colour of their own; they no longer take the beam colour. The fire that stays on a target takes it too.
+- Known issue: when both armies use flamers, a burning unit can show the other army's flame colour.
+
+0.4.3
+- Mods in multiplayer: a Beam Effects tick box in Settings > Game > Multiplayer & Co-op turns the colours on in multiplayer battles, on your screen only. Off until you tick it; if the game closes during a multiplayer battle with it ticked, it stays off for the next session.
 
 0.4.2
 - No auto-update any more: Nexus Mods allows no mod files that connect to the internet unless the mod needs them. New versions come from Nexus Mods: extract them over the old version.

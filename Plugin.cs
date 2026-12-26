@@ -23,7 +23,7 @@ namespace DoW4.BeamColours;
 public class Plugin : BasePlugin
 {
   public const string Guid = "com.dow4painter.beamcolours";
-  public const string Version = "0.4.3";
+  public const string Version = "0.5.0";
 
   internal static Settings Cfg = null!;
   /// <summary>Crash safety for [Multiplayer] BeamColours: a session that ended in a multiplayer battle with it on keeps

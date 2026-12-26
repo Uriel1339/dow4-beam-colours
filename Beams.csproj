@@ -2,7 +2,7 @@
   <PropertyGroup>
     <AssemblyName>DoW4.BeamColours</AssemblyName>
     <RootNamespace>DoW4.BeamColours</RootNamespace>
-    <Version>0.4.3</Version>
+    <Version>0.5.0</Version>
     <Product>DoW4 Beam Colours</Product>
   </PropertyGroup>
 
@@ -22,6 +22,7 @@
   <ItemGroup>
     <!-- The effect manager and its events (spawn context: shooter and visual weapon). -->
     <Reference Include="KingArt.Pooling.Public"><HintPath>$(Interop)\KingArt.Pooling.Public.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="KingArt.Vectrics.Public"><HintPath>$(Interop)\KingArt.Vectrics.Public.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="Dow4.Effects"><HintPath>$(Interop)\Dow4.Effects.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="Dow4.Events"><HintPath>$(Interop)\Dow4.Events.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="KingArt.MessageStream.Public"><HintPath>$(Interop)\KingArt.MessageStream.Public.dll</HintPath><Private>false</Private></Reference>
